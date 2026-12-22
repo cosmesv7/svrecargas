@@ -45,7 +45,7 @@ exports.handler = async (event) => {
     }
 
     if (
-      parsedWebhook.hostname !== "recargas-sv.netlify.app" ||
+      parsedWebhook.hostname !== "svrecargas.netlify.app" ||
       parsedWebhook.pathname !== "/.netlify/functions/pushinpay-webhook" ||
       parsedWebhook.searchParams.get("token") !== webhookSecret
     ) {
