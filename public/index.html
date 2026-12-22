@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b49">
+<title>SV Recargas | Recargas de Celular</title>
+
+<style>
+:root {
+  --navy:#071b49;
+  --blue:#0b55d9;
+  --yellow:#ffd629;
+  --green:#16c765;
+  --ink:#102044;
+  --muted:#65718a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:linear-gradient(145deg,#06153a,#0a2c70 58%,#071b49);
+  color:white;
+  min-height:100vh;
+  padding:28px 14px;
+}
+
+.wrap { max-width:760px; margin:auto; }
+.hero { text-align:center; padding:22px 12px 26px; }
+
+.bolt {
+  display:inline-grid;
+  place-items:center;
+  width:64px;
+  height:64px;
+  border-radius:20px;
+  background:#123d91;
+  border:1px solid #4f8cff;
+  font-size:34px;
+}
+
+.eyebrow {
+  color:#a9c8ff;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  font-size:12px;
+  font-weight:700;
+  margin:16px 0 8px;
+}
+
+h1 {
+  font-size:clamp(34px,8vw,58px);
+  line-height:.98;
+  margin:0;
+  font-weight:900;
+}
+
+h1 span { color:var(--yellow); }
+
+.sub {
+  color:#dce8ff;
+  font-size:17px;
+  margin:14px 0 0;
+}
+
+.panel {
+  background:#fff;
+  color:var(--ink);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 18px 50px #0005;
+  margin:0 auto 18px;
+}
+
+.field-title {
+  display:block;
+  font-weight:800;
+  font-size:16px;
+  margin:0 0 12px;
+}
+
+.operators,.amounts {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.operators { margin-bottom:24px; }
+
+.operator,.amount {
+  border:2px solid #d8e0ef;
+  background:#f7f9ff;
+  color:#18264a;
+  border-radius:15px;
+  padding:15px 8px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.operator { font-size:18px; }
+
+.operator small {
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  color:#71809c;
+  margin-top:4px;
+}
+
+.operator[aria-pressed="true"] {
+  border-color:#1459dc;
+  background:#eaf1ff;
+  color:#1049b6;
+}
+
+.amounts { margin-bottom:22px; }
+
+.amount {
+  border-radius:13px;
+  padding:13px 5px;
+  font-size:18px;
+}
+
+.amount[aria-pressed="true"] {
+  background:#fff7d1;
+  border-color:#e5b800;
+}
+
+.input {
+  width:100%;
+  padding:15px 14px;
+  border:2px solid #d8e0ef;
+  border-radius:12px;
+  font-size:17px;
+  color:var(--ink);
+  outline:none;
+  margin-bottom:18px;
+}
+
+.input:focus { border-color:#1459dc; }
+
+.hint {
+  font-size:12px;
+  color:var(--muted);
+  margin:-10px 0 20px;
+}
+
+.cta {
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:15px;
+  background:linear-gradient(90deg,#11b957,#20d875);
+  color:#042d1a;
+  font-size:19px;
+  font-weight:900;
+  padding:17px 12px;
+  cursor:pointer;
+}
+
+.cta:disabled { opacity:.65; cursor:wait; }
+
+.secure {
+  text-align:center;
+  color:#61708c;
+  font-size:12px;
+  margin:14px 0 0;
+}
+
+.benefits {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  text-align:center;
+  margin:18px 0 22px;
+}
+
+.benefit {
+  background:#ffffff12;
+  border:1px solid #ffffff25;
+  border-radius:14px;
+  padding:13px 8px;
+  color:#eaf1ff;
+  font-size:13px;
+  font-weight:700;
+}
+
+.benefit b {
+  display:block;
+  font-size:22px;
+  margin-bottom:5px;
+}
+
+.foot {
+  text-align:center;
+  color:#c7d7f5;
+  font-size:12px;
+  line-height:1.6;
+  padding:8px 10px;
+}
+
+.foot strong { color:white; }
+
+.payment-box {
+  display:none;
+  margin-top:20px;
+  padding:18px;
+  border:2px solid #d8e0ef;
+  border-radius:16px;
+  text-align:center;
+  background:#f7f9ff;
+}
+
+.payment-box img {
+  width:220px;
+  max-width:100%;
+  margin:12px auto;
+  display:block;
+}
+
+.pix-code {
+  width:100%;
+  min-height:90px;
+  padding:10px;
+  border:1px solid #ccd5e5;
+  border-radius:10px;
+  font-size:12px;
+  color:#102044;
+  word-break:break-all;
+}
+
+.secondary {
+  border:0;
+  border-radius:10px;
+  background:#1459dc;
+  color:white;
+  font-weight:800;
+  padding:13px 16px;
+  margin-top:10px;
+  width:100%;
+  cursor:pointer;
+}
+
+.status {
+  font-weight:800;
+  margin-top:12px;
+  color:#1459dc;
+}
+
+.send-order {
+  display:none;
+  width:100%;
+  padding:16px;
+  margin-top:15px;
+  border:0;
+  border-radius:12px;
+  background:#25D366;
+  color:white;
+  font-size:17px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.whatsapp {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#25D366;
+  color:white;
+  padding:15px 20px;
+  border-radius:40px;
+  text-decoration:none;
+  font-weight:bold;
+  z-index:9999;
+}
+
+@media(max-width:430px) {
+  body { padding:14px 10px; }
+  .panel { padding:18px 14px; }
+  .operator { font-size:16px; }
+  .amounts { grid-template-columns:repeat(2,1fr); }
+  .benefits { gap:7px; }
+  .benefit { font-size:11px; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="bolt">ϟ</div>
+  <div class="eyebrow">SV RECARGAS</div>
+  <h1>RECARGA DE<br><span>CELULAR</span></h1>
+  <p class="sub">Escolha sua operadora, selecione a oferta e peça pelo WhatsApp!</p>
+</header>
+
+<main class="panel">
+
+<p class="field-title">1. Escolha a operadora</p>
+
+<div class="operators" role="group" aria-label="Operadora">
+  <button class="operator" type="button" data-operator="Vivo" aria-pressed="true">VIVO<small>Telefonia móvel</small></button>
+  <button class="operator" type="button" data-operator="TIM" aria-pressed="false">TIM<small>Telefonia móvel</small></button>
+  <button class="operator" type="button" data-operator="Claro" aria-pressed="false">CLARO<small>Telefonia móvel</small></button>
+</div>
+
+<p class="field-title">2. Escolha a recarga e veja quanto vai pagar</p>
+<div class="amounts" id="amounts" role="group" aria-label="Opções de recarga"></div>
+
+<label class="field-title" for="customerName">3. Seu nome completo</label>
+<input class="input" id="customerName" type="text" autocomplete="name" placeholder="Digite seu nome" maxlength="100">
+
+<label class="field-title" for="phone">4. Número que receberá a recarga</label>
+<input class="input" id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(DDD) 9 9999-9999" maxlength="16">
+
+<label class="field-title" for="cpfCnpj">5. CPF ou CNPJ do cliente</label>
+<input class="input" id="cpfCnpj" type="text" inputmode="numeric" autocomplete="off" placeholder="Digite seu CPF ou CNPJ" maxlength="18">
+
+<p class="hint">Documento necessário para gerar a cobrança Pix.</p>
+
+<button class="cta" id="order" type="button">GERAR PIX E PAGAR →</button>
+
+<p class="secure">🔒 Pagamento Pix processado com segurança pela PushinPay.</p>
+
+<section class="payment-box" id="paymentBox" aria-live="polite">
+  <h2 style="margin:0 0 8px">Pague com Pix</h2>
+  <p id="paymentInfo">Escaneie o QR Code ou copie o código Pix.</p>
+
+  <img id="pixImage" alt="QR Code Pix">
+
+  <textarea id="pixPayload" class="pix-code" readonly aria-label="Pix copia e cola"></textarea>
+
+  <button class="secondary" id="copyPix" type="button">COPIAR CÓDIGO PIX</button>
+
+  <p class="status" id="paymentStatus">Aguardando pagamento...</p>
+
+  <button class="send-order" id="sendOrder" type="button">
+    💬 ENVIAR PEDIDO PELO WHATSAPP
+  </button>
+</section>
+
+</main>
+
+<section class="benefits">
+  <div class="benefit"><b>⚡</b>Pedido simples</div>
+  <div class="benefit"><b>📱</b>Várias operadoras</div>
+  <div class="benefit"><b>💬</b>Atendimento WhatsApp</div>
+</section>
+
+<footer class="foot">
+  <strong>SV RECARGAS • VIVO • TIM • CLARO</strong><br>
+  Escolha sua oferta, gere o Pix e aguarde a confirmação automática do pagamento. A recarga será realizada após a confirmação.
+</footer>
+
+</div>
+
+<a class="whatsapp"
+href="https://wa.me/5511979904525?text=Ol%C3%A1!%20Quero%20fazer%20uma%20recarga."
+target="_blank" rel="noopener">
+💬 Fale pelo WhatsApp
+</a>
+
+<script>
+const priceTable = {
+  TIM: [
+    {credit:20,pay:15},
+    {credit:30,pay:20},
+    {credit:40,pay:25}
+  ],
+  Claro: [
+    {credit:20,pay:15},
+    {credit:25,pay:17},
+    {credit:30,pay:20},
+    {credit:35,pay:22}
+  ],
+  Vivo: [
+    {credit:20,pay:15},
+    {credit:25,pay:17},
+    {credit:30,pay:20},
+    {credit:35,pay:22},
+    {credit:40,pay:25},
+    {credit:50,pay:30}
+  ]
+};
+
+const WHATSAPP_NUMBER = '5511979904525';
+
+let operator = 'Vivo';
+let selected = null;
+let paymentCheckTimer = null;
+let currentOrder = null;
+let checkingPayment = false;
+
+const amountBox = document.getElementById('amounts');
+const phone = document.getElementById('phone');
+const customerName = document.getElementById('customerName');
+const cpfCnpjInput = document.getElementById('cpfCnpj');
+const paymentBox = document.getElementById('paymentBox');
+const pixImage = document.getElementById('pixImage');
+const pixPayload = document.getElementById('pixPayload');
+const paymentStatus = document.getElementById('paymentStatus');
+const orderButton = document.getElementById('order');
+const sendOrderButton = document.getElementById('sendOrder');
+
+function money(value) {
+  return 'R$ ' + Number(value).toFixed(2).replace('.',',');
+}
+
+function renderAmounts() {
+  amountBox.innerHTML = '';
+  selected = null;
+
+  priceTable[operator].forEach((item,index) => {
+    const btn = document.createElement('button');
+    btn.className = 'amount';
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed','false');
+
+    btn.innerHTML = `
+      <strong style="display:block;font-size:15px">
+        Recarregar ${money(item.credit)}
+      </strong>
+      <span style="display:block;font-size:18px;color:#1459dc;margin-top:5px">
+        por ${money(item.pay)}
+      </span>
+    `;
+
+    btn.addEventListener('click',() => {
+      selected = item;
+
+      amountBox.querySelectorAll('[data-choice]').forEach(b => {
+        b.setAttribute('aria-pressed','false');
+      });
+
+      btn.setAttribute('aria-pressed','true');
+    });
+
+    btn.dataset.choice = String(index);
+    amountBox.appendChild(btn);
+  });
+}
+
+document.querySelectorAll('[data-operator]').forEach(btn => {
+  btn.addEventListener('click',() => {
+    operator = btn.dataset.operator;
+
+    document.querySelectorAll('[data-operator]').forEach(b => {
+      b.setAttribute('aria-pressed',String(b === btn));
+    });
+
+    renderAmounts();
+  });
+});
+
+phone.addEventListener('input',() => {
+  let d = phone.value.replace(/\D/g,'').slice(0,11);
+
+  if(d.length > 2) {
+    d = '(' + d.slice(0,2) + ') ' + d.slice(2);
+  }
+
+  if(phone.value.replace(/\D/g,'').length > 7) {
+    d = d.slice(0,-4) + '-' + d.slice(-4);
+  }
+
+  phone.value = d;
+});
+
+cpfCnpjInput.addEventListener('input',() => {
+  let d = cpfCnpjInput.value.replace(/\D/g,'').slice(0,14);
+
+  if(d.length <= 11) {
+    d = d
+      .replace(/(\d{3})(\d)/,'$1.$2')
+      .replace(/(\d{3})(\d)/,'$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  } else {
+    d = d
+      .replace(/^(\d{2})(\d)/,'$1.$2')
+      .replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/,'.$1/$2')
+      .replace(/(\d{4})(\d)/,'$1-$2');
+  }
+
+  cpfCnpjInput.value = d;
+});
+
+function stopPaymentCheck() {
+  if(paymentCheckTimer) {
+    clearInterval(paymentCheckTimer);
+    paymentCheckTimer = null;
+  }
+
+  checkingPayment = false;
+}
+
+async function checkPayment(paymentId) {
+  if(checkingPayment || !currentOrder) return;
+
+  checkingPayment = true;
+
+  try {
+    const response = await fetch(
+      `/.netlify/functions/payment-status?id=${encodeURIComponent(paymentId)}`
+    );
+
+    const result = await response.json();
+
+    if(!response.ok) {
+      throw new Error(result.error || 'Erro ao consultar pagamento.');
+    }
+
+    if(result.paid === true) {
+      stopPaymentCheck();
+
+      paymentStatus.textContent =
+        '✅ Pix recebido! Pagamento confirmado.';
+
+      paymentStatus.style.color = '#118344';
+
+      document.getElementById('paymentInfo').textContent =
+        'Pagamento aprovado! Envie seu pedido pelo WhatsApp.';
+
+      sendOrderButton.style.display = 'block';
+    }
+
+  } catch(error) {
+    console.error('Erro na consulta do pagamento:',error);
+  } finally {
+    checkingPayment = false;
+  }
+}
+
+document.getElementById('copyPix').addEventListener('click',async() => {
+  if(!pixPayload.value) {
+    alert('Ainda não existe código Pix para copiar.');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(pixPayload.value);
+  } catch(error) {
+    pixPayload.select();
+    document.execCommand('copy');
+  }
+
+  document.getElementById('copyPix').textContent = 'CÓDIGO COPIADO!';
+});
+
+orderButton.addEventListener('click',async() => {
+  const digits = phone.value.replace(/\D/g,'');
+  const name = customerName.value.trim();
+  const cpfCnpj = cpfCnpjInput.value.replace(/\D/g,'');
+
+  if(!selected) {
+    alert('Selecione uma opção de recarga.');
+    return;
+  }
+
+  if(name.length < 2) {
+    alert('Informe seu nome completo.');
+    customerName.focus();
+    return;
+  }
+
+  if(digits.length !== 10 && digits.length !== 11) {
+    alert('Informe um celular válido com DDD.');
+    phone.focus();
+    return;
+  }
+
+  if(cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+    alert('Informe um CPF ou CNPJ válido.');
+    cpfCnpjInput.focus();
+    return;
+  }
+
+  orderButton.disabled = true;
+  orderButton.textContent = 'GERANDO PIX...';
+
+  currentOrder = null;
+  sendOrderButton.style.display = 'none';
+
+  paymentBox.style.display = 'block';
+  paymentStatus.textContent = 'Criando cobrança segura na PushinPay...';
+  paymentStatus.style.color = '#1459dc';
+
+  pixImage.removeAttribute('src');
+  pixPayload.value = '';
+  document.getElementById('copyPix').textContent = 'COPIAR CÓDIGO PIX';
+
+  stopPaymentCheck();
+
+  try {
+    const response = await fetch('/.netlify/functions/create-pix',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        customerName:name,
+        operator:operator,
+        credit:selected.credit,
+        phone:digits,
+        cpfCnpj:cpfCnpj
+      })
+    });
+
+    const result = await response.json();
+
+    if(!response.ok) {
+      throw new Error(result.error || 'Não foi possível gerar o Pix.');
+    }
+
+    if(!result.payload || !result.paymentId) {
+      throw new Error('A PushinPay não retornou os dados necessários do Pix.');
+    }
+
+    if(result.encodedImage) {
+      pixImage.src = result.encodedImage.startsWith('data:')
+        ? result.encodedImage
+        : 'data:image/png;base64,' + result.encodedImage;
+    }
+
+    pixPayload.value = result.payload;
+
+    currentOrder = {
+      name:name,
+      operator:operator,
+      credit:selected.credit,
+      value:result.value,
+      phone:digits,
+      orderId:result.orderId,
+      paymentId:result.paymentId
+    };
+
+    document.getElementById('paymentInfo').textContent =
+      `Pedido ${result.orderId || ''} • Valor a pagar: ${money(result.value)}`;
+
+    paymentStatus.textContent =
+      'Aguardando pagamento. Esta tela atualizará automaticamente.';
+
+    paymentBox.scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+
+    // Inicia a consulta e depois verifica imediatamente.
+    paymentCheckTimer = setInterval(() => {
+      checkPayment(result.paymentId);
+    },5000);
+
+    await checkPayment(result.paymentId);
+
+  } catch(error) {
+    stopPaymentCheck();
+    currentOrder = null;
+
+    paymentStatus.textContent = error.message;
+    paymentStatus.style.color = '#b42318';
+
+  } finally {
+    orderButton.disabled = false;
+    orderButton.textContent = 'GERAR PIX E PAGAR →';
+  }
+});
+
+sendOrderButton.addEventListener('click',() => {
+  if(!currentOrder) {
+    alert('Dados do pedido não encontrados.');
+    return;
+  }
+
+  const message =
+`🚀 NOVO PEDIDO - SV RECARGAS
+
+✅ PAGAMENTO PIX APROVADO
+
+👤 Cliente: ${currentOrder.name}
+
+📱 Operadora: ${currentOrder.operator}
+
+📦 Recarga: ${money(currentOrder.credit)} em créditos
+
+💰 Valor pago: ${money(currentOrder.value)}
+
+📞 Número para recarga: ${currentOrder.phone}
+
+🧾 Pedido: ${currentOrder.orderId}
+
+Aguardando realização da recarga!`;
+
+  const whatsappURL =
+    'https://wa.me/' + WHATSAPP_NUMBER +
+    '?text=' + encodeURIComponent(message);
+
+  window.open(whatsappURL,'_blank','noopener,noreferrer');
+});
+
+renderAmounts();
+</script>
+
+</body>
+</html>
