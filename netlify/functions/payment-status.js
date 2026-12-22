@@ -14,9 +14,10 @@ exports.handler = async (event) => {
     });
   }
 
-  const id = String(event.queryStringParameters?.id || "").trim();
+  const id = String(
+    event.queryStringParameters?.id || ""
+  ).trim();
 
-  // Validar o ID da cobrança
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) {
     return json(400, {
       error: "Identificação do pagamento inválida."
@@ -24,11 +25,13 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { getStore } = await import("@netlify/blobs");
+    const { connectLambda, getStore } =
+      await import("@netlify/blobs");
+
+    connectLambda(event);
 
     const store = getStore({
-      name: "sv-recargas-pagamentos",
-      consistency: "strong"
+      name: "sv-recargas-pagamentos"
     });
 
     const payment = await store.get(id, {
