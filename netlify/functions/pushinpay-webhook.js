@@ -55,14 +55,25 @@ exports.handler = async (event) => {
       data = Object.fromEntries(params.entries());
     }
 
-    // 3. Validar os dados
-    const paymentId = String(data.id || "").trim();
-    const status = String(data.status || "").toLowerCase();
+    // 3. Identificar a transação
+    // A PushinPay envia o ID da transação em transaction_id.
+    const paymentId = String(
+      data.transaction_id || data.id || ""
+    ).trim();
+
+    const status = String(
+      data.status || ""
+    ).toLowerCase().trim();
 
     if (
       !paymentId ||
       !["paid", "created", "canceled", "expired"].includes(status)
     ) {
+      console.error("Dados inválidos recebidos no webhook:", {
+        hasPaymentId: Boolean(paymentId),
+        status
+      });
+
       return json(400, {
         error: "Dados inválidos."
       });
@@ -78,12 +89,14 @@ exports.handler = async (event) => {
       name: "sv-recargas-pagamentos"
     });
 
-    // 5. Buscar pedido
+    // 5. Buscar pedido pelo ID da transação
     const order = await store.get(paymentId, {
       type: "json"
     });
 
     if (!order) {
+      console.error("Pedido não encontrado:", paymentId);
+
       return json(404, {
         error: "Pedido não encontrado."
       });
