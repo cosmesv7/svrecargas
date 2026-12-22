@@ -123,12 +123,11 @@ exports.handler = async (event) => {
     // Salvar pedido no Netlify Blobs
     const { connectLambda, getStore } = await import("@netlify/blobs");
 
-connectLambda(event);
+    connectLambda(event);
 
-const store = getStore({
-  name: "sv-recargas-pagamentos",
-  consistency: "strong"
-});
+    const store = getStore({
+    name: "sv-recargas-pagamentos"
+    });
 
     await store.setJSON(payment.id, {
       paymentId: payment.id,
