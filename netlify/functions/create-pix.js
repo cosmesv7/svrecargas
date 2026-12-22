@@ -121,12 +121,14 @@ exports.handler = async (event) => {
       `SV${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
 
     // Salvar pedido no Netlify Blobs
-    const { getStore } = await import("@netlify/blobs");
+    const { connectLambda, getStore } = await import("@netlify/blobs");
 
-    const store = getStore({
-      name: "sv-recargas-pagamentos",
-      consistency: "strong"
-    });
+connectLambda(event);
+
+const store = getStore({
+  name: "sv-recargas-pagamentos",
+  consistency: "strong"
+});
 
     await store.setJSON(payment.id, {
       paymentId: payment.id,
