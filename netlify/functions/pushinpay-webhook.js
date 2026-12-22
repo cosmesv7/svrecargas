@@ -17,7 +17,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    // 1. Validar segredo recebido pela URL
+    // 1. Validar segredo do webhook
     const expected = process.env.PUSHINPAY_WEBHOOK_TOKEN;
     const received = event.queryStringParameters?.token || "";
 
@@ -39,30 +39,46 @@ exports.handler = async (event) => {
       });
     }
 
-    // 2. Ler notificação da PushinPay
-    const data = JSON.parse(event.body || "{}");
+    // 2. Ler o conteúdo recebido
+    const raw = Buffer.from(
+      event.body || "",
+      event.isBase64Encoded ? "base64" : "utf8"
+    ).toString("utf8").trim();
 
-    const paymentId = String(data.id || "");
+    let data;
+
+    // Aceitar JSON ou formulário URL-encoded
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      const params = new URLSearchParams(raw);
+      data = Object.fromEntries(params.entries());
+    }
+
+    // 3. Validar os dados
+    const paymentId = String(data.id || "").trim();
     const status = String(data.status || "").toLowerCase();
 
     if (
       !paymentId ||
-      !["paid", "created", "canceled"].includes(status)
+      !["paid", "created", "canceled", "expired"].includes(status)
     ) {
       return json(400, {
         error: "Dados inválidos."
       });
     }
 
-    // 3. Acessar armazenamento
-   const { connectLambda, getStore } = await import("@netlify/blobs");
+    // 4. Conectar ao Netlify Blobs
+    const { connectLambda, getStore } =
+      await import("@netlify/blobs");
 
-  connectLambda(event);
+    connectLambda(event);
 
-  const store = getStore({
-  name: "sv-recargas-pagamentos"
-  });
+    const store = getStore({
+      name: "sv-recargas-pagamentos"
+    });
 
+    // 5. Buscar pedido
     const order = await store.get(paymentId, {
       type: "json"
     });
@@ -73,7 +89,7 @@ exports.handler = async (event) => {
       });
     }
 
-    // 4. Conferir valor recebido em centavos
+    // 6. Conferir valor em centavos
     if (
       data.value !== undefined &&
       Number(data.value) !== Math.round(Number(order.value) * 100)
@@ -83,16 +99,20 @@ exports.handler = async (event) => {
       });
     }
 
-    // 5. Não permitir rebaixar pagamento aprovado
+    // 7. Não rebaixar pagamento já aprovado
     if (order.paid === true) {
       return json(200, {
         received: true
       });
     }
 
-    // 6. Atualizar pedido
+    // 8. Atualizar pedido
     order.status = status;
     order.paid = status === "paid";
+
+    if (data.end_to_end_id) {
+      order.endToEndId = String(data.end_to_end_id);
+    }
 
     await store.setJSON(paymentId, order);
 
