@@ -57,12 +57,11 @@ exports.handler = async (event) => {
     // 3. Acessar armazenamento
    const { connectLambda, getStore } = await import("@netlify/blobs");
 
-connectLambda(event);
+  connectLambda(event);
 
-const store = getStore({
-  name: "sv-recargas-pagamentos",
-  consistency: "strong"
-});
+  const store = getStore({
+  name: "sv-recargas-pagamentos"
+  });
 
     const order = await store.get(paymentId, {
       type: "json"
