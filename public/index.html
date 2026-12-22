@@ -141,12 +141,6 @@ h1 span { color:var(--yellow); }
 
 .input:focus { border-color:#1459dc; }
 
-.hint {
-  font-size:12px;
-  color:var(--muted);
-  margin:-10px 0 20px;
-}
-
 .cta {
   display:block;
   width:100%;
@@ -316,11 +310,6 @@ h1 span { color:var(--yellow); }
 <label class="field-title" for="phone">4. Número que receberá a recarga</label>
 <input class="input" id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(DDD) 9 9999-9999" maxlength="16">
 
-<label class="field-title" for="cpfCnpj">5. CPF ou CNPJ do cliente</label>
-<input class="input" id="cpfCnpj" type="text" inputmode="numeric" autocomplete="off" placeholder="Digite seu CPF ou CNPJ" maxlength="18">
-
-<p class="hint">Documento necessário para gerar a cobrança Pix.</p>
-
 <button class="cta" id="order" type="button">GERAR PIX E PAGAR →</button>
 
 <p class="secure">🔒 Pagamento Pix processado com segurança pela PushinPay.</p>
@@ -397,7 +386,6 @@ let checkingPayment = false;
 const amountBox = document.getElementById('amounts');
 const phone = document.getElementById('phone');
 const customerName = document.getElementById('customerName');
-const cpfCnpjInput = document.getElementById('cpfCnpj');
 const paymentBox = document.getElementById('paymentBox');
 const pixImage = document.getElementById('pixImage');
 const pixPayload = document.getElementById('pixPayload');
@@ -469,25 +457,6 @@ phone.addEventListener('input',() => {
   phone.value = d;
 });
 
-cpfCnpjInput.addEventListener('input',() => {
-  let d = cpfCnpjInput.value.replace(/\D/g,'').slice(0,14);
-
-  if(d.length <= 11) {
-    d = d
-      .replace(/(\d{3})(\d)/,'$1.$2')
-      .replace(/(\d{3})(\d)/,'$1.$2')
-      .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
-  } else {
-    d = d
-      .replace(/^(\d{2})(\d)/,'$1.$2')
-      .replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3')
-      .replace(/\.(\d{3})(\d)/,'.$1/$2')
-      .replace(/(\d{4})(\d)/,'$1-$2');
-  }
-
-  cpfCnpjInput.value = d;
-});
-
 function stopPaymentCheck() {
   if(paymentCheckTimer) {
     clearInterval(paymentCheckTimer);
@@ -553,7 +522,6 @@ document.getElementById('copyPix').addEventListener('click',async() => {
 orderButton.addEventListener('click',async() => {
   const digits = phone.value.replace(/\D/g,'');
   const name = customerName.value.trim();
-  const cpfCnpj = cpfCnpjInput.value.replace(/\D/g,'');
 
   if(!selected) {
     alert('Selecione uma opção de recarga.');
@@ -569,12 +537,6 @@ orderButton.addEventListener('click',async() => {
   if(digits.length !== 10 && digits.length !== 11) {
     alert('Informe um celular válido com DDD.');
     phone.focus();
-    return;
-  }
-
-  if(cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
-    alert('Informe um CPF ou CNPJ válido.');
-    cpfCnpjInput.focus();
     return;
   }
 
@@ -602,8 +564,7 @@ orderButton.addEventListener('click',async() => {
         customerName:name,
         operator:operator,
         credit:selected.credit,
-        phone:digits,
-        cpfCnpj:cpfCnpj
+        phone:digits
       })
     });
 

@@ -64,8 +64,6 @@ exports.handler = async (event) => {
       .trim()
       .slice(0, 100);
 
-    const cpfCnpj = String(data.cpfCnpj || "").replace(/\D/g, "");
-
     const pay = PRICE_TABLE[operator]?.[credit];
 
     if (!pay) {
@@ -83,12 +81,6 @@ exports.handler = async (event) => {
     if (customerName.length < 2) {
       return json(400, {
         error: "Informe seu nome completo."
-      });
-    }
-
-    if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
-      return json(400, {
-        error: "Informe um CPF ou CNPJ válido."
       });
     }
 
@@ -126,7 +118,7 @@ exports.handler = async (event) => {
     connectLambda(event);
 
     const store = getStore({
-    name: "sv-recargas-pagamentos"
+      name: "sv-recargas-pagamentos"
     });
 
     await store.setJSON(payment.id, {
@@ -136,7 +128,6 @@ exports.handler = async (event) => {
       operator,
       credit,
       phone,
-      cpfCnpj,
       value: pay,
       status: payment.status || "created",
       paid: payment.status === "paid",
