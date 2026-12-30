@@ -105,6 +105,8 @@ function render(){
  prices.innerHTML="";
 
  for(const name of ["Vivo","TIM","Claro"]){
+  if(!config.offers)config.offers={};
+  if(!config.offers[name])config.offers[name]={};
   const card=document.createElement("div");
   card.className="operator";
   const label=document.createElement("label");
@@ -126,8 +128,24 @@ function render(){
   grid.className="price";
 
   for(const credit of Object.keys(config.prices[name])){
-   const wrap=document.createElement("label");
-   wrap.textContent="Crédito R$ "+credit+" — cobrar R$";
+   const item=document.createElement("div");
+   item.style.border="1px solid #e2e6ef";
+   item.style.borderRadius="8px";
+   item.style.padding="8px";
+   const enabledLabel=document.createElement("label");
+   enabledLabel.style.display="flex";
+   enabledLabel.style.alignItems="center";
+   enabledLabel.style.gap="8px";
+   enabledLabel.textContent="Ativar recarga R$ "+credit;
+   const enabled=document.createElement("input");
+   enabled.type="checkbox";
+   enabled.checked=config.offers[name][credit] !== false;
+   enabled.dataset.operator=name;
+   enabled.dataset.credit=credit;
+   enabled.dataset.offerEnabled="1";
+   enabledLabel.appendChild(enabled);
+   const priceLabel=document.createElement("label");
+   priceLabel.textContent="Cobrar R$";
    const input=document.createElement("input");
    input.type="number";
    input.min="1";
@@ -136,8 +154,10 @@ function render(){
    input.value=config.prices[name][credit];
    input.dataset.operator=name;
    input.dataset.credit=credit;
-   grid.appendChild(wrap);
-   grid.appendChild(input);
+   item.appendChild(enabledLabel);
+   item.appendChild(priceLabel);
+   item.appendChild(input);
+   grid.appendChild(item);
   }
   section.appendChild(grid);
   prices.appendChild(section);
@@ -153,13 +173,16 @@ function toggleAll(value){
 
 async function save(){
  try{
-  const inputs=document.querySelectorAll("#prices input");
+  const inputs=document.querySelectorAll("#prices input:not([data-offer-enabled])");
   inputs.forEach(input=>{
    const value=Number(input.value);
    if(!Number.isInteger(value)||value<1||value>500){
     throw new Error("Confira os valores. Use números inteiros entre 1 e 500.");
    }
    config.prices[input.dataset.operator][input.dataset.credit]=value;
+  });
+  document.querySelectorAll("#prices input[data-offer-enabled]").forEach(input=>{
+   config.offers[input.dataset.operator][input.dataset.credit]=input.checked;
   });
   await request({action:"save",config});
   message("Alterações salvas com sucesso!");
