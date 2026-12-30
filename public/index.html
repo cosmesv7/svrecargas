@@ -288,7 +288,6 @@ h1 span { color:var(--yellow); }
   <div class="bolt">ϟ</div>
   <div class="eyebrow">SV RECARGAS</div>
   <h1>RECARGA DE<br><span>CELULAR</span></h1>
-  <p class="sub">Escolha sua operadora, selecione a oferta e peça pelo WhatsApp!</p>
 </header>
 
 <main class="panel">
@@ -303,9 +302,6 @@ h1 span { color:var(--yellow); }
 
 <p class="field-title">2. Escolha a recarga e veja quanto vai pagar</p>
 <div class="amounts" id="amounts" role="group" aria-label="Opções de recarga"></div>
-
-<label class="field-title" for="customerName">3. Seu nome completo</label>
-<input class="input" id="customerName" type="text" autocomplete="name" placeholder="Digite seu nome" maxlength="100">
 
 <label class="field-title" for="phone">4. Número que receberá a recarga</label>
 <input class="input" id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(DDD) 9 9999-9999" maxlength="16">
@@ -394,7 +390,6 @@ let checkingPayment = false;
 
 const amountBox = document.getElementById('amounts');
 const phone = document.getElementById('phone');
-const customerName = document.getElementById('customerName');
 const paymentBox = document.getElementById('paymentBox');
 const pixImage = document.getElementById('pixImage');
 const pixPayload = document.getElementById('pixPayload');
@@ -530,16 +525,10 @@ document.getElementById('copyPix').addEventListener('click',async() => {
 
 orderButton.addEventListener('click',async() => {
   const digits = phone.value.replace(/\D/g,'');
-  const name = customerName.value.trim();
+  const name = '';
 
   if(!selected) {
     alert('Selecione uma opção de recarga.');
-    return;
-  }
-
-  if(name.length < 2) {
-    alert('Informe seu nome completo.');
-    customerName.focus();
     return;
   }
 
@@ -646,9 +635,6 @@ sendOrderButton.addEventListener('click',() => {
 `🚀 NOVO PEDIDO - SV RECARGAS
 
 ✅ PAGAMENTO PIX APROVADO
-
-👤 Cliente: ${currentOrder.name}
-
 📱 Operadora: ${currentOrder.operator}
 
 📦 Recarga: ${money(currentOrder.credit)} em créditos
