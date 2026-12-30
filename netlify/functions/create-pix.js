@@ -32,6 +32,18 @@ exports.handler = async (event) => {
   }
 
   try {
+    const { connectLambda, getStore } = await import("@netlify/blobs");
+    connectLambda(event);
+    const configStore = getStore({ name: "sv-recargas-config" });
+    const savedConfig = await configStore.get("config", { type: "json" });
+    if (savedConfig) {
+      if (savedConfig.operators?.[operator] === false) return json(400, { error: "Esta operadora está temporariamente desativada." });
+      if (savedConfig.offers?.[operator]?.[String(credit)] === false) return json(400, { error: "Esta opção de recarga está temporariamente desativada." });
+      const configuredPrice = savedConfig.prices?.[operator]?.[String(credit)];
+      if (Number.isInteger(configuredPrice) && configuredPrice > 0 && configuredPrice <= 500) pay = configuredPrice;
+    }
+    if (!pay) return json(400, { error: "Oferta inválida. Escolha novamente." });
+
     const parsedApi = new URL(apiUrl);
     const parsedWebhook = new URL(webhookUrl);
 
@@ -64,13 +76,7 @@ exports.handler = async (event) => {
       .trim()
       .slice(0, 100);
 
-    const pay = PRICE_TABLE[operator]?.[credit];
-
-    if (!pay) {
-      return json(400, {
-        error: "Oferta inválida. Escolha novamente."
-      });
-    }
+    let pay = PRICE_TABLE[operator]?.[credit];
 
     if (phone.length !== 10 && phone.length !== 11) {
       return json(400, {
@@ -113,10 +119,6 @@ exports.handler = async (event) => {
       `SV${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
 
     // Salvar pedido no Netlify Blobs
-    const { connectLambda, getStore } = await import("@netlify/blobs");
-
-    connectLambda(event);
-
     const store = getStore({
       name: "sv-recargas-pagamentos"
     });
