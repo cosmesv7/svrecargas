@@ -353,27 +353,36 @@ target="_blank" rel="noopener">
 </a>
 
 <script>
-const priceTable = {
-  TIM: [
-    {credit:20,pay:15},
-    {credit:30,pay:20},
-    {credit:40,pay:25}
-  ],
-  Claro: [
-    {credit:20,pay:15},
-    {credit:25,pay:17},
-    {credit:30,pay:20},
-    {credit:35,pay:22}
-  ],
-  Vivo: [
-    {credit:20,pay:15},
-    {credit:25,pay:17},
-    {credit:30,pay:20},
-    {credit:35,pay:22},
-    {credit:40,pay:25},
-    {credit:50,pay:30}
-  ]
+let priceTable = {
+  TIM: [{credit:20,pay:15},{credit:30,pay:20},{credit:40,pay:25}],
+  Claro: [{credit:20,pay:15},{credit:25,pay:17},{credit:30,pay:20},{credit:35,pay:22}],
+  Vivo: [{credit:20,pay:15},{credit:25,pay:17},{credit:30,pay:20},{credit:35,pay:22},{credit:40,pay:25},{credit:50,pay:30}]
 };
+let offerEnabled = {TIM:{},Claro:{},Vivo:{}};
+let operatorEnabled = {TIM:true,Claro:true,Vivo:true};
+
+async function loadPublicConfig() {
+  try {
+    const response = await fetch('/.netlify/functions/recargas-control?public=1',{cache:'no-store'});
+    if(!response.ok) throw new Error('Configuração indisponível');
+    const config = await response.json();
+    for(const name of ['TIM','Claro','Vivo']) {
+      if(config.prices?.[name]) priceTable[name]=Object.entries(config.prices[name]).map(([credit,pay])=>({credit:Number(credit),pay:Number(pay)}));
+      operatorEnabled[name]=config.operators?.[name] !== false;
+      offerEnabled[name]=config.offers?.[name] || {};
+    }
+  } catch(error) { console.warn('Usando ofertas padrão:',error); }
+  document.querySelectorAll('[data-operator]').forEach(btn=>{
+    const active=operatorEnabled[btn.dataset.operator];
+    btn.disabled=!active;
+    btn.style.display=active?'':'none';
+  });
+  if(!operatorEnabled[operator]) {
+    operator=['Vivo','TIM','Claro'].find(name=>operatorEnabled[name])||'Vivo';
+    document.querySelectorAll('[data-operator]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.operator===operator)));
+  }
+  renderAmounts();
+}
 
 const WHATSAPP_NUMBER = '5511979904525';
 
@@ -401,7 +410,7 @@ function renderAmounts() {
   amountBox.innerHTML = '';
   selected = null;
 
-  priceTable[operator].forEach((item,index) => {
+  priceTable[operator].filter(item => offerEnabled[operator][String(item.credit)] !== false).forEach((item,index) => {
     const btn = document.createElement('button');
     btn.className = 'amount';
     btn.type = 'button';
@@ -659,7 +668,7 @@ Aguardando realização da recarga!`;
   window.open(whatsappURL,'_blank','noopener,noreferrer');
 });
 
-renderAmounts();
+loadPublicConfig();
 </script>
 
 </body>
