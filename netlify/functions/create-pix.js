@@ -34,6 +34,13 @@ exports.handler = async (event) => {
   try {
     const { connectLambda, getStore } = await import("@netlify/blobs");
     connectLambda(event);
+    const data = JSON.parse(event.body || "{}");
+    const operator = String(data.operator || "");
+    const credit = Number(data.credit);
+    const phone = String(data.phone || "").replace(/\D/g, "");
+    const customerName = String(data.customerName || "").trim().slice(0, 100);
+    let pay = PRICE_TABLE[operator]?.[credit];
+
     const configStore = getStore({ name: "sv-recargas-config" });
     const savedConfig = await configStore.get("config", { type: "json" });
     if (savedConfig) {
@@ -66,27 +73,9 @@ exports.handler = async (event) => {
       });
     }
 
-    const data = JSON.parse(event.body || "{}");
-
-    const operator = String(data.operator || "");
-    const credit = Number(data.credit);
-    const phone = String(data.phone || "").replace(/\D/g, "");
-
-    const customerName = String(data.customerName || "")
-      .trim()
-      .slice(0, 100);
-
-    let pay = PRICE_TABLE[operator]?.[credit];
-
     if (phone.length !== 10 && phone.length !== 11) {
       return json(400, {
         error: "Informe um celular válido com DDD."
-      });
-    }
-
-    if (customerName.length < 2) {
-      return json(400, {
-        error: "Informe seu nome completo."
       });
     }
 
