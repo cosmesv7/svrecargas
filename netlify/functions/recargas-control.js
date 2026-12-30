@@ -7,6 +7,11 @@ const DEFAULT_CONFIG = {
     Claro: true,
     Vivo: true
   },
+  offers: {
+    TIM:{20:true,30:true,40:true},
+    Claro:{20:true,25:true,30:true,35:true},
+    Vivo:{20:true,25:true,30:true,35:true,40:true,50:true}
+  },
   prices: {
     TIM: { 20: 15, 30: 20, 40: 25 },
     Claro: { 20: 15, 25: 17, 30: 20, 35: 22 },
@@ -66,6 +71,17 @@ function clearCookie() {
   return "sv_admin_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0";
 }
 
+function normalizeConfig(config) {
+  if (!config.offers) config.offers = {};
+  for (const operator of ["TIM","Claro","Vivo"]) {
+    if (!config.offers[operator]) config.offers[operator] = {};
+    for (const credit of Object.keys(config.prices?.[operator] || {})) {
+      if (typeof config.offers[operator][credit] !== "boolean") config.offers[operator][credit] = true;
+    }
+  }
+  return config;
+}
+
 function validConfig(config) {
   if (!config || !config.operators || !config.prices) return false;
 
@@ -73,9 +89,10 @@ function validConfig(config) {
     if (typeof config.operators[operator] !== "boolean") return false;
 
     const prices = config.prices[operator];
-    if (!prices || typeof prices !== "object") return false;
+    if (!prices || typeof prices !== "object" || !config.offers?.[operator]) return false;
 
     for (const [credit, price] of Object.entries(prices)) {
+      if (typeof config.offers[operator][credit] !== "boolean") return false;
       if (
         !/^\d+$/.test(credit) ||
         !Number.isInteger(price) ||
@@ -103,7 +120,7 @@ exports.handler = async (event) => {
     const store = getStore({ name: "sv-recargas-config" });
 
     if (event.httpMethod === "GET") {
-      const config = await store.get("config", { type: "json" }) || DEFAULT_CONFIG;
+      const config = normalizeConfig(await store.get("config", { type: "json" }) || JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
       const isAdmin = validSession(event, password);
 
       if (event.queryStringParameters?.public === "1") {
